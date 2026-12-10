@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Produtos · Clica e Compara{% endblock %}
+
+{% block conteudo %}
+<section class="bloco" aria-labelledby="t-prod">
+  <h2 id="t-prod">Produtos cadastrados</h2>
+  <p class="nota">Todo produto com código de barras que você salvar numa consulta aparece aqui, com o menor preço já visto.</p>
+  {% if not produtos %}
+  <p class="vazio-res">Nenhum produto ainda. Preenche o código de barras numa oferta e salva a consulta.</p>
+  {% else %}
+  <ul class="hist">
+    {% for p in produtos %}
+    <li class="hentry">
+      <p class="h-titulo"><a href="/produto/{{ p.gtin }}">{{ p.nome }}</a></p>
+      <p class="h-onde">{{ p.gtin }}{% if p.quantidade %} · {{ p.quantidade | num }} {{ UNIDADES[p.unidade][2] if p.unidade in UNIDADES else p.unidade }}{% endif %}</p>
+      {% if p.menor %}
+      <p class="h-melhor">Menor preço: {{ p.menor | dinheiro }}/{{ TIPOS[p.tipo].abrev }}{% if p.loja_menor %} ({{ p.loja_menor }}){% endif %}</p>
+      {% endif %}
+      <p class="h-data">{{ p.n_obs }} {{ "observação" if p.n_obs == 1 else "observações" }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <a class="btn sec cheio" href="/exportar.csv" role="button">Baixa tudo em planilha (CSV)</a>
+  {% endif %}
+</section>
+{% endblock %}

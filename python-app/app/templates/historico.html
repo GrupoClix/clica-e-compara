@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico · Clica e Compara{% endblock %}
+
+{% block conteudo %}
+<section class="bloco" aria-labelledby="t-hist">
+  <h2 id="t-hist">Histórico</h2>
+  {% if not consultas %}
+  <p class="vazio-res">Nada salvo ainda. Faz uma comparação e toca em "Salva consulta".</p>
+  {% else %}
+  <ul class="hist">
+    {% for c in consultas %}
+    <li class="hentry">
+      <p class="h-titulo">{{ c.produto or "Sem nome" }}</p>
+      <p class="h-data">{{ c.criado_em | data_br }}</p>
+      <pre class="h-texto">{{ c.texto }}</pre>
+      <form class="h-btns" method="post" action="/historico/{{ c.id }}/apagar">
+        <button class="btn sec" type="submit">Apaga</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <a class="btn sec cheio" href="/exportar.csv" role="button">Baixa tudo em planilha (CSV)</a>
+  {% endif %}
+</section>
+{% endblock %}

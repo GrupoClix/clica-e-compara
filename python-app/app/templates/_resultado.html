@@ -1,0 +1,60 @@
+{# Só desenha o que o textos.py já preparou em "visao". Não faz conta. #}
+{% if not visao %}
+  {% if n_validas >= 1 %}
+  <p class="vazio-res">Põe outra oferta do mesmo tipo pra comparar.</p>
+  {% else %}
+  <p class="vazio-res">Preenche o preço e a quantidade de pelo menos duas ofertas e toca em "Compara". O resultado aparece aqui.</p>
+  {% endif %}
+{% else %}
+  {% if visao|length > 1 %}
+  <p class="nota">Peso, volume e unidade não se misturam. Cada tipo foi comparado separado.</p>
+  {% endif %}
+
+  {% for g in visao %}
+  <section class="grupo">
+    {% if visao|length > 1 %}<h3>{{ g.titulo }}</h3>{% endif %}
+    {% for aviso in g.avisos %}<p class="nota">{{ aviso }}</p>{% endfor %}
+
+    <div class="best">
+      <p class="kicker">
+        <svg width="30" height="24" aria-hidden="true"><use href="#cc-check"/></svg>
+        <span>{{ "Empate" if g.empate else "Melhor compra" }}</span>
+      </p>
+      <p class="nome">{{ g.nome }}</p>
+      {% if g.loja %}<p class="det">{{ g.loja }}</p>{% endif %}
+      <p class="preco">{{ g.preco }}<small>/{{ g.abrev }}</small></p>
+      {% if g.empate %}
+      <p class="eco">O preço por {{ g.por }} é praticamente o mesmo. Leva a que for mais útil.</p>
+      {% else %}
+      <p class="eco">{{ g.economia }} a menos por {{ g.por }} que a mais cara</p>
+      <p class="det">{{ g.detalhe }}</p>
+      {% endif %}
+    </div>
+
+    {% if g.flagra %}
+    <div class="flagra">
+      <svg width="25" height="20" aria-hidden="true"><use href="#cc-check"/></svg>
+      <p><strong>Flagra:</strong> a embalagem maior sai mais cara por {{ g.por }}.</p>
+    </div>
+    {% endif %}
+
+    {% if g.outros %}
+    <ul class="ranking">
+      {% for r in g.outros %}
+      <li class="row">
+        <div>
+          <p class="nome">{{ r.nome }}</p>
+          {% if r.loja %}<p class="loja">{{ r.loja }}</p>{% endif %}
+          <p class="det">{{ r.detalhe }}</p>
+        </div>
+        <div class="dir">
+          <p class="val">{{ r.valor }}<small>/{{ g.abrev }}</small></p>
+          <span class="selo">{{ r.pct }}% mais caro</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endfor %}
+{% endif %}

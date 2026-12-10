@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}{{ produto.nome }} · Clica e Compara{% endblock %}
+
+{% block conteudo %}
+<section class="bloco" aria-labelledby="t-p">
+  <h2 id="t-p">{{ produto.nome }}</h2>
+  <p class="h-onde">Código {{ produto.gtin }}{% if produto.quantidade %} · {{ produto.quantidade | num }} {{ UNIDADES[produto.unidade][2] if produto.unidade in UNIDADES else produto.unidade }}{% endif %}</p>
+
+  {% if menor %}
+  <div class="best">
+    <p class="kicker">
+      <svg width="30" height="24" aria-hidden="true"><use href="#cc-check"/></svg>
+      <span>Menor preço já visto</span>
+    </p>
+    <p class="preco">{{ menor.por_base | dinheiro }}<small>/{{ TIPOS[menor.tipo].abrev }}</small></p>
+    <p class="det">{{ menor.loja or "Loja não informada" }} · {{ menor.criado_em | data_br }}</p>
+  </div>
+  {% endif %}
+
+  <h3>Histórico de preços</h3>
+  {% if not observacoes %}
+  <p class="vazio-res">Ainda sem observações. Salva uma consulta com esse código de barras.</p>
+  {% else %}
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Data</th><th>Loja</th><th>Preço</th><th>Por {{ TIPOS[observacoes[0].tipo].abrev }}</th></tr></thead>
+      <tbody>
+        {% for o in observacoes %}
+        <tr>
+          <td>{{ o.criado_em | data_br }}</td>
+          <td>{{ o.loja or "—" }}</td>
+          <td>{{ o.efetivo | dinheiro }}{% if o.promo_texto %}<br><small>{{ o.promo_texto }}</small>{% endif %}</td>
+          <td>{{ o.por_base | dinheiro }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <a class="btn sec cheio" href="/produtos" role="button">Volta pros produtos</a>
+</section>
+{% endblock %}

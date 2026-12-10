@@ -1,0 +1,9 @@
+# O que o app precisa para rodar
+fastapi>=0.110
+uvicorn>=0.29
+jinja2>=3.1
+python-multipart>=0.0.9
+
+# Só para os testes (pytest tests/)
+pytest>=8
+httpx>=0.27

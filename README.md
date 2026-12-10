@@ -61,3 +61,7 @@ Identidade em `docs/marca.md` e no manual (`docs/Manual_de_Marca_Clica_e_Compara
 Todos os direitos reservados, até o autor escolher uma licença.
 
 Uma empresa do Grupo Clix.
+
+## Versão em Python
+
+A pasta [`python-app/`](python-app/) tem o app completo em Python (site, banco SQLite, código de barras e API), feito para estudar. Veja o `python-app/README.md` e o guia `python-app/Guia-de-estudo-Clica-e-Compara-Python.docx`.
