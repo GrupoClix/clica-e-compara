@@ -1,0 +1,16 @@
+{
+  "name": "Clica e Compara",
+  "short_name": "Clica e Compara",
+  "description": "Compare ofertas pelo preço por litro, quilo, unidade ou uso.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F9FD",
+  "theme_color": "#143A8C",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
