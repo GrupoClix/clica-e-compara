@@ -12,35 +12,59 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-{# O símbolo oficial é definido uma vez aqui e reaproveitado com <use href="#cc-check"> #}
+<body class="{% block classe_corpo %}{% endblock %}">
+{# Os desenhos ficam definidos uma vez aqui e são usados com <use href="#nome">.
+   cc-check é o símbolo oficial da marca; i-* são ícones de interface; c-* são as categorias. #}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="cc-check" viewBox="190 190 680 550">
     <path d="M230 560 L400 700" fill="none" stroke="currentColor" stroke-width="70" stroke-linecap="round"/>
     <path d="M400 700 Q650 560 830 230" fill="none" stroke="currentColor" stroke-width="70" stroke-linecap="round"/>
   </symbol>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 9v6M12 9v6M16 9v6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+    <symbol id="c-sabao" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 002.5 2.5"/></symbol>
+    <symbol id="c-papel" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><ellipse cx="12" cy="7" rx="2" ry="1"/></symbol>
+    <symbol id="c-fralda" viewBox="0 0 24 24"><path d="M3 6h18v5c0 4-3 7-6 7l-3-3-3 3c-3 0-6-3-6-7z"/><path d="M3 9.5h3M18 9.5h3"/></symbol>
+    <symbol id="c-cafe" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M16 11h2a2 2 0 010 4h-2M8 3v3M12 3v3"/></symbol>
+    <symbol id="c-arroz" viewBox="0 0 24 24"><path d="M7 4h10l2 4v11a1 1 0 01-1 1H6a1 1 0 01-1-1V8z"/><path d="M5 8h14M9 13h6"/></symbol>
+    <symbol id="c-leite" viewBox="0 0 24 24"><path d="M8 3h8l2 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V7z"/><path d="M6 7h12M9 13h6"/></symbol>
+  </g>
 </svg>
 
-<div class="wrap">
-  <header class="topo">
+<div class="app">
+  <header class="appbar">
     <h1 class="marca">
       <svg class="logo" width="35" height="28" aria-hidden="true"><use href="#cc-check"/></svg>
       <span class="wordmark">Clica e Compara</span>
-      <span class="pill-oferta">Python</span>
     </h1>
-    <nav class="nav" aria-label="Seções">
-      <a href="/" {% if ativo == 'comparar' %}aria-current="page"{% endif %}>Comparar</a>
-      <a href="/historico" {% if ativo == 'historico' %}aria-current="page"{% endif %}>Histórico</a>
-      <a href="/produtos" {% if ativo == 'produtos' %}aria-current="page"{% endif %}>Produtos</a>
-    </nav>
+    <span class="pill-beta">Beta</span>
   </header>
 
-  <main class="principal">
+  <main class="conteudo">
     {% block conteudo %}{% endblock %}
   </main>
 
   <footer class="rodape">Uma empresa do Grupo Clix</footer>
 </div>
+
+<nav class="tabs" aria-label="Seções">
+  <div class="tabs-in">
+    <a class="tab" href="/" {% if ativo == 'comparar' %}aria-current="page"{% endif %}>
+      <svg class="ic" aria-hidden="true"><use href="#cc-check"/></svg><span>Comparar</span>
+    </a>
+    <a class="tab" href="/historico" {% if ativo == 'historico' %}aria-current="page"{% endif %}>
+      <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Histórico</span>
+    </a>
+    <a class="tab" href="/produtos" {% if ativo == 'produtos' %}aria-current="page"{% endif %}>
+      <svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Produtos</span>
+    </a>
+  </div>
+</nav>
 <script src="/static/app.js" defer></script>
 </body>
 </html>

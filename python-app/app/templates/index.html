@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block classe_corpo %}com-cta{% endblock %}
 
 {#
   Um cartão de oferta. Cada campo tem o número da oferta no nome (preco_0, preco_1...),
@@ -7,13 +8,16 @@
 {% macro cartao(i, c, aviso) %}
 {% set letra = "ABCDEFGH"[i] %}
 {% set aberto_promo = c.leve or c.pague or c.seg or c.desc or c.cash %}
-<article class="pkg" id="oferta-{{ i }}">
-  <div class="pkg-topo">
-    <span class="bolinha">{{ letra }}</span>
-    <span class="pkg-nome">Oferta {{ letra }}</span>
+<article class="oferta" id="oferta-{{ i }}">
+  <div class="oferta-topo">
+    <span class="selo-letra">{{ letra }}</span>
+    <div class="oferta-titulo">
+      <strong>Oferta {{ letra }}</strong>
+      <span>{{ c.nome or "Põe a marca e a loja" }}{% if c.loja %} · {{ c.loja }}{% endif %}</span>
+    </div>
     {% if n > 2 %}
     <button class="del" type="submit" name="acao" value="del:{{ i }}" formaction="/#lista" aria-label="Tira a oferta {{ letra }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+      <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>
     </button>
     {% endif %}
   </div>
@@ -28,11 +32,13 @@
   </div>
 
   <div class="campo">
-    <label for="gtin_{{ i }}">Código de barras (opcional)</label>
+    <label for="gtin_{{ i }}">Código de barras <span class="opc">(opcional)</span></label>
     <div class="gtin-linha">
       <input class="field num" id="gtin_{{ i }}" name="gtin_{{ i }}" value="{{ c.gtin }}" inputmode="numeric" autocomplete="off" placeholder="7891000100103">
-      <button class="btn sec" type="submit" name="acao" value="buscar:{{ i }}" formaction="/#oferta-{{ i }}">Busca</button>
-      <button class="btn sec btn-camera" type="button" data-i="{{ i }}" hidden>Câmera</button>
+      <button class="btn sec peq" type="submit" name="acao" value="buscar:{{ i }}" formaction="/#oferta-{{ i }}">Busca</button>
+      <button class="btn sec btn-camera" type="button" data-i="{{ i }}" aria-label="Ler o código de barras com a câmera" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>
+      </button>
     </div>
   </div>
 
@@ -43,7 +49,7 @@
       </span>
     </label>
     <label>Quantidade
-      <input class="field num" name="qtd_{{ i }}" value="{{ c.qtd }}" inputmode="decimal" autocomplete="off" placeholder="3">
+      <input class="field num" style="min-height:52px" name="qtd_{{ i }}" value="{{ c.qtd }}" inputmode="decimal" autocomplete="off" placeholder="3">
     </label>
   </div>
 
@@ -56,93 +62,146 @@
     </div>
   </fieldset>
 
-  <details class="mais" {% if aberto_promo %}open{% endif %}>
-    <summary>Tem promoção?</summary>
-    <div class="conteudo">
-      <div class="dupla">
-        <label>Leve<input class="field num" name="leve_{{ i }}" value="{{ c.leve }}" inputmode="numeric" placeholder="3"></label>
-        <label>Pague<input class="field num" name="pague_{{ i }}" value="{{ c.pague }}" inputmode="numeric" placeholder="2"></label>
+  <div class="extras">
+    <details class="mais" {% if aberto_promo %}open{% endif %}>
+      <summary>Promoção</summary>
+      <div class="mais-corpo">
+        <div class="dupla">
+          <label>Leve<input class="field num" name="leve_{{ i }}" value="{{ c.leve }}" inputmode="numeric" placeholder="3"></label>
+          <label>Pague<input class="field num" name="pague_{{ i }}" value="{{ c.pague }}" inputmode="numeric" placeholder="2"></label>
+        </div>
+        <label>Desconto na 2ª unidade (%)<input class="field num" name="seg_{{ i }}" value="{{ c.seg }}" inputmode="decimal" placeholder="40"></label>
+        <label>Desconto extra, cartão da loja (%)<input class="field num" name="desc_{{ i }}" value="{{ c.desc }}" inputmode="decimal" placeholder="5"></label>
+        <label>Cashback por embalagem (R$)<input class="field num" name="cash_{{ i }}" value="{{ c.cash }}" inputmode="decimal" placeholder="3"></label>
+        {% if aviso %}<p class="nota promo-msg">{{ aviso }}</p>{% endif %}
       </div>
-      <label>Desconto na 2ª unidade (%)<input class="field num" name="seg_{{ i }}" value="{{ c.seg }}" inputmode="decimal" placeholder="40"></label>
-      <label>Desconto extra, cartão da loja (%)<input class="field num" name="desc_{{ i }}" value="{{ c.desc }}" inputmode="decimal" placeholder="5"></label>
-      <label>Cashback por embalagem (R$)<input class="field num" name="cash_{{ i }}" value="{{ c.cash }}" inputmode="decimal" placeholder="3"></label>
-      {% if aviso %}<p class="nota promo-msg">{{ aviso }}</p>{% endif %}
-    </div>
-  </details>
+    </details>
 
-  <details class="mais" {% if c.usos %}open{% endif %}>
-    <summary>Rende quantos usos?</summary>
-    <div class="conteudo">
-      <label>Usos que essa embalagem rende<input class="field num" name="usos_{{ i }}" value="{{ c.usos }}" inputmode="decimal" placeholder="60"></label>
-    </div>
-  </details>
+    <details class="mais" {% if c.usos %}open{% endif %}>
+      <summary>Rende quantos usos?</summary>
+      <div class="mais-corpo">
+        <label>Usos que essa embalagem rende<input class="field num" name="usos_{{ i }}" value="{{ c.usos }}" inputmode="decimal" placeholder="60"></label>
+      </div>
+    </details>
 
-  <details class="mais" {% if c.itens %}open{% endif %}>
-    <summary>Vem com vários itens iguais?</summary>
-    <div class="conteudo">
-      <label>Quantos itens<input class="field num" name="itens_{{ i }}" value="{{ c.itens }}" inputmode="numeric" placeholder="6"></label>
-    </div>
-  </details>
+    <details class="mais" {% if c.itens %}open{% endif %}>
+      <summary>Vários itens iguais?</summary>
+      <div class="mais-corpo">
+        <label>Quantos itens<input class="field num" name="itens_{{ i }}" value="{{ c.itens }}" inputmode="numeric" placeholder="6"></label>
+      </div>
+    </details>
+  </div>
 </article>
 {% endmacro %}
 
 {% block conteudo %}
-<form method="post" action="/#resultado" autocomplete="off">
+<form method="post" action="/#resultado" autocomplete="off" id="topo">
   {# O primeiro botão do formulário é o que o Enter aperta. Fica invisível mas presente. #}
   <button class="sr" type="submit" name="acao" value="comparar" tabindex="-1" aria-hidden="true">Compara</button>
   <input type="hidden" name="n" value="{{ n }}">
 
-  <div class="principal">
-    <p class="apoio">Põe as ofertas que achou e vê qual compensa mais.</p>
-    <p class="nota">Compara só o preço, não a qualidade. Marca e loja podem ser diferentes.</p>
-    <div class="acoes">
-      <a class="btn sec" href="/?exemplo=1" role="button">Vê um exemplo</a>
-      <button class="btn sec" type="submit" name="acao" value="limpar" formaction="/">Limpa tudo</button>
+  <div class="conteudo">
+    <section class="ola">
+      <h2>Bora comparar?</h2>
+      <p>Põe as ofertas que achou e vê qual compensa mais. Compara só o preço, não a qualidade.</p>
+    </section>
+
+    <div class="busca">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr" for="produto">O que tá comparando?</label>
+      <input id="produto" class="field-busca" name="produto" value="{{ produto }}" maxlength="80" autocomplete="off" placeholder="O que tá comparando? Ex.: sabão líquido">
     </div>
 
-    <section class="bloco" aria-label="Produto">
-      <div class="campo">
-        <label for="produto">O que tá comparando?</label>
-        <input id="produto" class="field" name="produto" value="{{ produto }}" maxlength="80" autocomplete="off" placeholder="Sabão líquido">
+    <div class="cats" role="group" aria-label="Atalhos de categoria">
+      {% for a in atalhos %}
+      <button class="cat {% if atalho_ativo == a.chave %}on{% endif %}" type="submit" name="acao" value="atalho:{{ a.chave }}" formaction="/" {% if atalho_ativo == a.chave %}aria-pressed="true"{% endif %}>
+        <span class="cat-icone"><svg class="ic" aria-hidden="true"><use href="#{{ a.icone }}"/></svg></span>
+        <span class="cat-nome">{{ a.rotulo }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    {% if n_validas == 0 and not mensagem %}
+    <div class="banners" role="list" aria-label="Dicas">
+      <div class="banner" role="listitem">
+        <span class="banner-k">Promoção</span>
+        <p class="banner-t">Leve 3, pague 2 compensa mesmo?</p>
+        <p class="banner-d">Põe a promoção na oferta e o app faz a conta.</p>
+        <svg class="banner-marca" aria-hidden="true"><use href="#cc-check"/></svg>
       </div>
-      <div class="campo">
-        <label for="nome_uso">Como medir o uso? (opcional)</label>
-        <input id="nome_uso" class="field" name="nome_uso" value="{{ nome_uso }}" maxlength="20" autocomplete="off" list="sugestoes-uso" placeholder="lavagem" aria-describedby="uso-dica">
-        <datalist id="sugestoes-uso">
-          <option value="lavagem"><option value="folha"><option value="metro"><option value="porção"><option value="dia">
-        </datalist>
-        <p class="dica" id="uso-dica">Se cada oferta disser quantos usos rende, o app compara por uso.</p>
+      <div class="banner" role="listitem">
+        <span class="banner-k">Preço por uso</span>
+        <p class="banner-t">Compara por lavagem, não só por litro</p>
+        <p class="banner-d">Põe quantos usos cada embalagem rende.</p>
+        <svg class="banner-marca" aria-hidden="true"><use href="#cc-check"/></svg>
       </div>
-    </section>
+      <div class="banner" role="listitem">
+        <span class="banner-k">Flagra</span>
+        <p class="banner-t">A embalagem maior nem sempre compensa</p>
+        <p class="banner-d">O app avisa quando a grande sai mais cara.</p>
+        <svg class="banner-marca" aria-hidden="true"><use href="#cc-check"/></svg>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="campo">
+      <label for="nome_uso">Medir o uso por <span class="opc">(opcional)</span></label>
+      <input id="nome_uso" class="field" name="nome_uso" value="{{ nome_uso }}" maxlength="20" autocomplete="off" list="sugestoes-uso" placeholder="lavagem" aria-describedby="uso-dica">
+      <datalist id="sugestoes-uso">
+        <option value="lavagem"><option value="folha"><option value="metro"><option value="porção"><option value="xícara"><option value="dia">
+      </datalist>
+      <p class="dica" id="uso-dica">Se cada oferta disser quantos usos rende, o app compara por uso.</p>
+    </div>
 
     {% if mensagem %}<p class="msg" role="status">{{ mensagem }}</p>{% endif %}
 
     <section class="bloco" aria-labelledby="t-emb">
-      <h2 id="t-emb">Ofertas</h2>
+      <div class="sec-titulo">
+        <h2 id="t-emb">Ofertas</h2>
+        <span class="contagem">{{ n }} de {{ max_ofertas }}</span>
+      </div>
       <div id="lista" class="lista">
         {% for c in campos %}{{ cartao(loop.index0, c, avisos_promo[loop.index0]) }}{% endfor %}
       </div>
       {% if n < max_ofertas %}
-      <button class="btn sec cheio" type="submit" name="acao" value="add" formaction="/#lista">Adiciona oferta</button>
+      <button class="add-oferta" type="submit" name="acao" value="add" formaction="/#lista">
+        <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Adiciona oferta
+      </button>
       {% endif %}
     </section>
 
     <section class="bloco" aria-labelledby="t-res" id="resultado">
       <h2 id="t-res">Resultado</h2>
-      <button class="btn pri cheio" type="submit" name="acao" value="comparar">Compara</button>
       <div class="resultado" aria-live="polite">
         {% include "_resultado.html" %}
       </div>
     </section>
 
     {% if visao %}
-    <section class="bloco copiar" aria-label="Compartilhar e salvar">
+    <section class="compartilha" aria-label="Compartilhar e salvar">
       <textarea id="copiaTexto" class="field" rows="6" readonly aria-label="Texto pra colar no grupo">{{ texto }}</textarea>
       <button type="button" class="btn pri cheio" id="copia" hidden>Copia a oferta</button>
       <p class="aviso" id="aviso" role="status"></p>
       <button class="btn sec cheio" type="submit" name="acao" value="salvar" formaction="/#resultado">Salva consulta</button>
     </section>
     {% endif %}
+  </div>
+
+  {# Barra fixa de ação, como a "sacola" dos apps de delivery: resume o melhor e tem o botão principal. #}
+  <div class="barra-cta">
+    <div class="barra-cta-in">
+      <div class="barra-resumo">
+        {% if visao %}
+        <span class="barra-k">{{ "Empate" if visao[0].empate else "Melhor compra" }}</span>
+        <strong>{{ visao[0].nome }}</strong>
+        <span class="barra-p">{{ visao[0].preco }}/{{ visao[0].abrev }}</span>
+        {% else %}
+        <span class="barra-k">Resultado</span>
+        <strong>Preenche 2 ofertas</strong>
+        {% endif %}
+      </div>
+      <button class="btn pri" type="submit" name="acao" value="comparar">Compara</button>
+    </div>
   </div>
 </form>
 {% endblock %}

@@ -8,12 +8,10 @@
 
   {% if menor %}
   <div class="best">
-    <p class="kicker">
-      <svg width="30" height="24" aria-hidden="true"><use href="#cc-check"/></svg>
-      <span>Menor preço já visto</span>
-    </p>
-    <p class="preco">{{ menor.por_base | dinheiro }}<small>/{{ TIPOS[menor.tipo].abrev }}</small></p>
-    <p class="det">{{ menor.loja or "Loja não informada" }} · {{ menor.criado_em | data_br }}</p>
+    <svg class="best-marca" aria-hidden="true"><use href="#cc-check"/></svg>
+    <span class="best-tag">Menor preço já visto</span>
+    <p class="best-preco">{{ menor.por_base | dinheiro }}<small>/{{ TIPOS[menor.tipo].abrev }}</small></p>
+    <p class="best-det">{{ menor.loja or "Loja não informada" }} · {{ menor.criado_em | data_br }}</p>
   </div>
   {% endif %}
 

@@ -17,6 +17,17 @@ from .formatacao import ler_numero
 CAMPOS = ("nome", "loja", "gtin", "preco", "qtd", "un", "itens", "usos", "leve", "pague", "seg", "desc", "cash")
 
 
+# Atalhos de categoria: tocar preenche o produto e como medir o uso, sem apagar as ofertas.
+ATALHOS = [
+    {"chave": "sabao",  "rotulo": "Sabão",  "produto": "Sabão líquido",   "uso": "lavagem", "icone": "c-sabao"},
+    {"chave": "papel",  "rotulo": "Papel",  "produto": "Papel higiênico", "uso": "folha",   "icone": "c-papel"},
+    {"chave": "fralda", "rotulo": "Fralda", "produto": "Fralda",          "uso": "",        "icone": "c-fralda"},
+    {"chave": "cafe",   "rotulo": "Café",   "produto": "Café",            "uso": "xícara",  "icone": "c-cafe"},
+    {"chave": "arroz",  "rotulo": "Arroz",  "produto": "Arroz",           "uso": "porção",  "icone": "c-arroz"},
+    {"chave": "leite",  "rotulo": "Leite",  "produto": "Leite",           "uso": "",        "icone": "c-leite"},
+]
+
+
 def vazio() -> dict[str, str]:
     campos = {c: "" for c in CAMPOS}
     campos["un"] = "g"

@@ -6,7 +6,7 @@ e abrir http://127.0.0.1:8000
 
 Mapa das rotas:
     GET  /                       formulário vazio (ou com o exemplo: /?exemplo=1)
-    POST /                       trata os botões do formulário: compara, adiciona, tira, busca código, salva
+    POST /                       trata os botões do formulário: compara, adiciona, tira, busca código, atalho de categoria, salva
     GET  /historico              consultas salvas
     POST /historico/{id}/apagar  apaga uma consulta
     GET  /produtos               produtos cadastrados e o menor preço já visto
@@ -86,6 +86,8 @@ def pagina(request: Request, produto: str, nome_uso: str, campos: list[dict], me
         "mensagem": mensagem,
         "max_ofertas": MAX_OFERTAS,
         "ativo": "comparar",
+        "atalhos": formulario.ATALHOS,
+        "atalho_ativo": next((x["chave"] for x in formulario.ATALHOS if x["produto"].lower() == produto.lower()), ""),
     }
     return modelos.TemplateResponse(request, "index.html", contexto)
 
@@ -120,6 +122,10 @@ async def tratar_formulario(request: Request):
         indice = int(acao[7:]) if acao[7:].isdigit() else -1
         if 0 <= indice < len(campos):
             produto, mensagem = buscar_no_cartao(campos[indice], produto)
+    elif acao.startswith("atalho:"):
+        for atalho in formulario.ATALHOS:
+            if atalho["chave"] == acao[7:]:
+                produto, nome_uso = atalho["produto"], atalho["uso"]
     elif acao == "salvar":
         mensagem = salvar(campos, produto, nome_uso)
 

@@ -66,6 +66,24 @@ def test_limpa_tudo(cliente):
     assert 'value="OMO"' not in r.text and "Preenche o preço" in r.text
 
 
+def test_atalho_de_categoria_troca_o_produto_e_mantem_as_ofertas(cliente):
+    r = cliente.post("/", data=formulario(acao="atalho:papel"))
+    assert 'value="Papel higiênico"' in r.text and 'value="folha"' in r.text
+    assert 'value="OMO"' in r.text                                   # as ofertas continuam
+    assert 'aria-pressed="true"' in r.text                           # o atalho fica marcado
+
+
+def test_atalho_desconhecido_nao_quebra(cliente):
+    r = cliente.post("/", data=formulario(acao="atalho:xyz"))
+    assert r.status_code == 200 and 'value="Sabão líquido"' in r.text
+
+
+def test_barra_de_acao_resume_o_melhor(cliente):
+    r = cliente.get("/?exemplo=1")
+    assert "barra-cta" in r.text and "R$ 5,98/L" in r.text
+    assert "Preenche 2 ofertas" in cliente.get("/").text
+
+
 def test_busca_por_codigo_de_barras(cliente, monkeypatch):
     monkeypatch.setattr(produtos, "http_json", lambda *a, **k: {
         "status": 1, "product": {"product_name": "Sabão líquido", "brands": "OMO", "quantity": "3 L"}})

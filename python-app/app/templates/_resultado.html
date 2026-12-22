@@ -16,18 +16,17 @@
     {% for aviso in g.avisos %}<p class="nota">{{ aviso }}</p>{% endfor %}
 
     <div class="best">
-      <p class="kicker">
-        <svg width="30" height="24" aria-hidden="true"><use href="#cc-check"/></svg>
-        <span>{{ "Empate" if g.empate else "Melhor compra" }}</span>
-      </p>
-      <p class="nome">{{ g.nome }}</p>
-      {% if g.loja %}<p class="det">{{ g.loja }}</p>{% endif %}
-      <p class="preco">{{ g.preco }}<small>/{{ g.abrev }}</small></p>
+      <svg class="best-marca" aria-hidden="true"><use href="#cc-check"/></svg>
+      <span class="best-tag">{{ "Empate" if g.empate else "Melhor compra" }}</span>
+      <p class="best-nome">{{ g.nome }}</p>
+      {% if g.loja %}<p class="best-loja">{{ g.loja }}</p>{% endif %}
+      <p class="best-preco">{{ g.preco }}<small>/{{ g.abrev }}</small></p>
       {% if g.empate %}
-      <p class="eco">O preço por {{ g.por }} é praticamente o mesmo. Leva a que for mais útil.</p>
+      <p class="best-eco">O preço por {{ g.por }} é praticamente o mesmo</p>
+      <p class="best-det">Leva a que for mais útil.</p>
       {% else %}
-      <p class="eco">{{ g.economia }} a menos por {{ g.por }} que a mais cara</p>
-      <p class="det">{{ g.detalhe }}</p>
+      <p class="best-eco">{{ g.economia }} a menos por {{ g.por }} que a mais cara</p>
+      <p class="best-det">{{ g.detalhe }}</p>
       {% endif %}
     </div>
 
@@ -42,6 +41,7 @@
     <ul class="ranking">
       {% for r in g.outros %}
       <li class="row">
+        <span class="pos">{{ loop.index + (2 if g.empate else 1) }}</span>
         <div>
           <p class="nome">{{ r.nome }}</p>
           {% if r.loja %}<p class="loja">{{ r.loja }}</p>{% endif %}
