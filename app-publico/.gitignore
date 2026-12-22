@@ -1,0 +1,4 @@
+.segredo
+.aws-sam/
+samconfig.toml
+__pycache__/

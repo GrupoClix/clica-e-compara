@@ -1,0 +1,254 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Clica e Compara - site estático (S3 + CloudFront) e coleta anônima (Lambda + DynamoDB), dentro do nível gratuito.
+
+Parameters:
+  OrigemSegredo:
+    Type: String
+    NoEcho: true
+    MinLength: 20
+    Description: Texto aleatório longo. CloudFront o envia à Lambda, que recusa quem não o trouxer.
+  EmailAlerta:
+    Type: String
+    Description: E-mail que recebe o aviso de gasto do AWS Budgets.
+  LimiteMensalUSD:
+    Type: Number
+    Default: 5
+    Description: Valor em dólar que dispara o alerta (previsto e real).
+  Dominio:
+    Type: String
+    Default: ""
+    Description: "Opcional: domínio próprio (ex.: clicaecompara.com.br). Deixe vazio para usar o endereço do CloudFront."
+  CertificadoArn:
+    Type: String
+    Default: ""
+    Description: "Opcional: ARN do certificado ACM emitido em us-east-1 para o domínio."
+  RetencaoDias:
+    Type: Number
+    Default: 730
+    Description: Dias até o DynamoDB apagar sozinho cada consulta (TTL).
+
+Conditions:
+  TemDominio: !And
+    - !Not [!Equals [!Ref Dominio, ""]]
+    - !Not [!Equals [!Ref CertificadoArn, ""]]
+
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  SiteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-site-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  CabecalhosSeguranca:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-seguranca"
+        SecurityHeadersConfig:
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: no-referrer
+            Override: true
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            Override: true
+
+  Distribuicao:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Clica e Compara
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_All
+        Aliases: !If [TemDominio, [!Ref Dominio], !Ref "AWS::NoValue"]
+        ViewerCertificate: !If
+          - TemDominio
+          - AcmCertificateArn: !Ref CertificadoArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+            OriginAccessControlId: !GetAtt SiteOAC.Id
+          - Id: coleta
+            DomainName: !Select [2, !Split ["/", !GetAtt ColetaUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+            OriginCustomHeaders:
+              - HeaderName: X-Origin-Verify
+                HeaderValue: !Ref OrigemSegredo
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref CabecalhosSeguranca
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: coleta
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !Ref CabecalhosSeguranca
+
+  PoliticaBucket:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Statement:
+          - Sid: SoCloudFrontLe
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${SiteBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribuicao}"
+
+  Consultas:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: false
+
+  Coleta:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/coleta/
+      Handler: app.handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 5
+      Environment:
+        Variables:
+          TABELA: !Ref Consultas
+          ORIGEM_SEGREDO: !Ref OrigemSegredo
+          TTL_DIAS: !Ref RetencaoDias
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt Consultas.Arn
+
+  ColetaUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref Coleta
+      AuthType: NONE
+
+  ColetaPermissaoUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Coleta
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  ColetaPermissaoInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Coleta
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  Orcamento:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-mensal"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref LimiteMensalUSD
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref EmailAlerta
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref EmailAlerta
+
+Outputs:
+  Bucket:
+    Description: Bucket que recebe os arquivos do site (aws s3 sync).
+    Value: !Ref SiteBucket
+  DistribuicaoId:
+    Description: Id da distribuição, usado na invalidação do cache.
+    Value: !Ref Distribuicao
+  EnderecoCloudFront:
+    Description: Endereço público do app.
+    Value: !Sub "https://${Distribuicao.DomainName}"
+  AliasParaDns:
+    Description: Se usar domínio próprio, aponte um CNAME/ALIAS para este valor.
+    Value: !GetAtt Distribuicao.DomainName
+  Tabela:
+    Value: !Ref Consultas
