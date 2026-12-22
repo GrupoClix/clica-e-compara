@@ -68,7 +68,7 @@ def test_limpa_tudo(cliente):
 
 def test_atalho_de_categoria_troca_o_produto_e_mantem_as_ofertas(cliente):
     r = cliente.post("/", data=formulario(acao="atalho:papel"))
-    assert 'value="Papel higiênico"' in r.text and 'value="folha"' in r.text
+    assert 'value="Papel higiênico"' in r.text and 'value="rolo"' in r.text
     assert 'value="OMO"' in r.text                                   # as ofertas continuam
     assert 'aria-pressed="true"' in r.text                           # o atalho fica marcado
 
